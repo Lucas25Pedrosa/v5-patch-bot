@@ -3,11 +3,17 @@
 An isolated **diagnostic** dylib for Swiftgram 13.1.2 on iOS arm64. This probe does **not** modify the Swiftgram Pro state or remove anti-tamper checks. Its purpose is to record *which UIKit window or view controller* is presented, and *which view receives touches*, when an additional dylib triggers the `Unauthorized Modifications` alert.
 
 ## Runtime log
-- Writes to the application's sandbox at `Library/Caches/SwiftgramUIProtectionProbe.log`.
+- Writes to the application's sandbox at `Documents/SwiftgramUIProtectionProbe.log`.
 - Also outputs tagged lines beginning with `[SWP]` to NSLog/device console.
 - Captures: UIKit window visibility, window level, root and presented controller classes, initial touch-recipient **class names** and short call stacks for presentation.
 - Does **not** collect chat text, Telegram content, passwords, network tokens, touch coordinates, or messages.
 - Logs for the first 120 seconds and the first 30 touch beginnings, to limit overhead.
+
+## Viewing the log in Files
+
+The log is now saved as `Documents/SwiftgramUIProtectionProbe.log` in the application's sandbox. Enable the **Documents / Files sharing** option when signing the **test IPA in Feather**. That option must expose the app's Documents directory to the Files app; the usual Info.plist flags are `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace`.
+
+After launching the app, check **Files → On My iPhone → Swiftgram → SwiftgramUIProtectionProbe.log** (the folder may be displayed under the app's alternate name). A missing file can mean the probe never loaded, even if file sharing is enabled.
 
 ## Tests
 1. Inject the standalone `SwiftgramUIProtectionProbe.dylib` into the **test IPA**, preserving the ModClientPatch and the current V5 baseline. The probe itself is an additional dylib and can intentionally trigger the protection.
