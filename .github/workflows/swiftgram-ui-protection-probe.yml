@@ -1,0 +1,54 @@
+name: Build Swiftgram UI Protection Probe
+
+"on":
+  workflow_dispatch:
+  push:
+    paths:
+      - "swiftgram-ui-protection-probe/**"
+      - ".github/workflows/swiftgram-ui-protection-probe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: swiftgram-ui-protection-probe
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install Theos
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --recursive https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+
+      - name: Install signing tool
+        run: |
+          brew install ldid
+
+      - name: Build arm64 diagnostic dylib
+        run: |
+          set -euo pipefail
+          make clean all FINALPACKAGE=1 THEOS="$RUNNER_TEMP/theos"
+          mkdir -p artifacts
+          dylib_path="$(find .theos -type f -name SwiftgramUIProtectionProbe.dylib -print -quit)"
+          test -n "$dylib_path"
+          cp "$dylib_path" artifacts/SwiftgramUIProtectionProbe.dylib
+          file artifacts/SwiftgramUIProtectionProbe.dylib
+          file artifacts/SwiftgramUIProtectionProbe.dylib | grep -q "arm64"
+          strings -a artifacts/SwiftgramUIProtectionProbe.dylib | grep -q 'SwiftgramUIProtectionProbe.log'
+          shasum -a 256 artifacts/SwiftgramUIProtectionProbe.dylib > artifacts/SHA256SUMS.txt
+
+      - name: Upload diagnostic dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: SwiftgramUIProtectionProbe-1.0-arm64
+          path: swiftgram-ui-protection-probe/artifacts/
+          if-no-files-found: error
+          retention-days: 14
