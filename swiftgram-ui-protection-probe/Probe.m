@@ -201,13 +201,16 @@ __attribute__((constructor))
 static void SWPInitialize(void) {
     @autoreleasepool {
         gLogLock = [NSObject new];
-        NSString *dir = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Caches"];
+        NSString *dir = [NSHomeDirectory() stringByAppendingPathComponent:@"Documents"];
         [[NSFileManager defaultManager] createDirectoryAtPath:dir
                                   withIntermediateDirectories:YES
                                                    attributes:nil error:nil];
         gLogPath = [dir stringByAppendingPathComponent:@"SwiftgramUIProtectionProbe.log"];
-        SWPLog(@"START version=%s pid=%d arch=arm64 log=Library/Caches/SwiftgramUIProtectionProbe.log",
+        SWPLog(@"START version=%s pid=%d arch=arm64 log=Documents/SwiftgramUIProtectionProbe.log",
                SWP_VERSION, getpid());
+        SWPLog(@"FILE_SHARING enabled=%d openInPlace=%d",
+               [[NSBundle.mainBundle objectForInfoDictionaryKey:@"UIFileSharingEnabled"] boolValue],
+               [[NSBundle.mainBundle objectForInfoDictionaryKey:@"LSSupportsOpeningDocumentsInPlace"] boolValue]);
         SWPImages();
         const char *names[] = {
             "t47jQuP592pPkj8gX9J0fRBg",
