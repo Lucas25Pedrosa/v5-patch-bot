@@ -3,7 +3,7 @@ name: Build TokGlass 1.0.1
 on:
   workflow_dispatch:
   push:
-    branches: [iqtokglass-1.0.1-beta1]
+    branches: [iqtokglass-1.0.0-beta1]
     paths:
       - 'iqtokglass/**'
       - '.github/workflows/iqtokglass.yml'
