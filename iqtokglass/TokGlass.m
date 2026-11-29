@@ -4,7 +4,7 @@
 #import <stdint.h>
 #import <string.h>
 
-// Beta 1: only the four native tab bar feature gates. No visual overrides.
+// Version 1.0.0: only the four native tab bar feature gates. No visual overrides.
 static BOOL IsGlassKey(id key) {
     if (![key isKindOfClass:[NSString class]]) return NO;
     return [key isEqualToString:@"ttk_tabbar_liquid_glass_enabled"] ||
@@ -63,7 +63,7 @@ static void Install(Class cls, const char *name, unsigned arity) {
     if (!class_addMethod(cls, sel, replacement, method_getTypeEncoding(m)))
         class_replaceMethod(cls, sel, replacement, method_getTypeEncoding(m));
     [installed addObject:token];
-    NSLog(@"[iQTokGlass] Installed %s %s", class_getName(cls), name);
+    NSLog(@"[TokGlass] Installed %s %s", class_getName(cls), name);
 }
 
 static void InstallAll(void) {
