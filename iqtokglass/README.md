@@ -1,2 +1,2 @@
-# TokGlass 1.0.0
-Native TikTok tab bar Liquid Glass activation on iOS 26+. Same feature-gate implementation tested in Beta 1. No gTok or Substrate dependency for sideload. Inject the dylib alongside RXTikTok, without gTok. Logs use [TokGlass].
+# TokGlass 1.0.1
+Test build: native TikTok tab bar feature flags and configuration dictionary on iOS 26+. Preserves unrelated dictionary entries. Retries hook installation through 20 seconds, reports replaced hooks without unsafe repeated wrapping, and logs first activation of each key. No visual overrides, gTok dependency or Substrate dependency for sideload. Original TikTok bundle ID required. Test alongside RXTikTok; runtime behavior not yet verified.
