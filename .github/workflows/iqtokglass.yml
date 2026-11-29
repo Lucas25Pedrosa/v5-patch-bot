@@ -1,0 +1,41 @@
+name: Build iQTokGlass 1.0.0 Beta 1
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [iqtokglass-1.0.0-beta1]
+    paths:
+      - 'iqtokglass/**'
+      - '.github/workflows/iqtokglass.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install packaging and signing tools
+        run: brew install ldid dpkg
+      - name: Compile and package
+        working-directory: iqtokglass
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts package/DEBIAN package/var/jb/Library/MobileSubstrate/DynamicLibraries
+          xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0 -fobjc-arc -fblocks -O2 -Wall -Wextra -dynamiclib -framework Foundation -install_name @rpath/iQTokGlass.dylib iQTokGlass.m -o artifacts/iQTokGlass.dylib
+          ldid -S artifacts/iQTokGlass.dylib
+          cp artifacts/iQTokGlass.dylib iQTokGlass.plist package/var/jb/Library/MobileSubstrate/DynamicLibraries/
+          cp control package/DEBIAN/control
+          dpkg-deb --root-owner-group --build package artifacts/com.iqtokglass.rootless_1.0.0~beta1_iphoneos-arm64.deb
+          file artifacts/iQTokGlass.dylib
+          xcrun lipo -verify_arch arm64 artifacts/iQTokGlass.dylib
+          xcrun otool -L artifacts/iQTokGlass.dylib
+          dpkg-deb -c artifacts/*.deb
+          (cd artifacts && shasum -a 256 *.dylib *.deb > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iQTokGlass-1.0.0-Beta1-arm64
+          path: iqtokglass/artifacts/
+          if-no-files-found: error

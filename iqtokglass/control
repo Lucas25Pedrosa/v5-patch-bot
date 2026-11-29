@@ -1,0 +1,7 @@
+Package: com.iqtokglass.rootless
+Name: iQTokGlass
+Version: 1.0.0~beta1
+Architecture: iphoneos-arm64
+Description: Experimental native TikTok tab bar Liquid Glass activation.
+Maintainer: iQTokGlass
+Section: Tweaks
