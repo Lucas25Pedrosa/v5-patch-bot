@@ -39,3 +39,4 @@ jobs:
           name: TokGlass-1.0.1-arm64
           path: iqtokglass/artifacts/
           if-no-files-found: error
+# Re-trigger TokGlass 1.0.1 build; no compilation settings changed.
