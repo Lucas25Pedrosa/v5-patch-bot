@@ -30,7 +30,7 @@ jobs:
           cp control package/DEBIAN/control
           dpkg-deb --root-owner-group --build package artifacts/com.iqtokglass.rootless_1.0.0~beta1_iphoneos-arm64.deb
           file artifacts/iQTokGlass.dylib
-          xcrun lipo -verify_arch arm64 artifacts/iQTokGlass.dylib
+          xcrun lipo artifacts/iQTokGlass.dylib -verify_arch arm64
           xcrun otool -L artifacts/iQTokGlass.dylib
           dpkg-deb -c artifacts/*.deb
           (cd artifacts && shasum -a 256 *.dylib *.deb > SHA256SUMS.txt)
